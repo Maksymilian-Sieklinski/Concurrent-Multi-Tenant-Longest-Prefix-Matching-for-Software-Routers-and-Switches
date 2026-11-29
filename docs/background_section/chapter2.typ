@@ -454,6 +454,9 @@ single host as well, much of the structure could be shared between tenants.
   caption: [Workload characteristics of the three multi-tenant settings.],
 ) <tab:settings>
 
+#todo[Add a row about the number of distinct next hops, and add information
+  about them to the subsections]
+
 @tab:settings summarises the workloads of the three settings. Cloud gateways
 combine a very large number of tenants with small, highly similar tables and
 traffic concentrated on a few entries. PEs serve far fewer tenants, but with
