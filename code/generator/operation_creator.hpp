@@ -1,13 +1,14 @@
 #pragma once
-#include "core/shared_types.hpp"
 #include "generator/engine.hpp"
 #include "generator/installed_prefixes.hpp"
+#include "generator/lookup_operation_creator.hpp"
 #include "generator/operations.hpp"
 #include "generator/prefix_address_creator.hpp"
 #include "generator/route_creator.hpp"
+#include "generator/route_operation_creator.hpp"
+#include "generator/tenant_operation_creator.hpp"
 #include "generator/workload_parameters.hpp"
 #include <optional>
-#include <random>
 
 namespace mtlpm::generator
 {
@@ -25,23 +26,10 @@ class OperationCreator
   private:
     auto getOperationKind(Engine &anEngine) -> OperationKind;
 
-    auto createLookup(Engine &anEngine) -> std::optional<Lookup>;
-    auto createRandomAddressLookup(Engine &anEngine) -> std::optional<Lookup>;
-    auto createInstalledAddressLookup(Engine &anEngine) -> std::optional<Lookup>;
-    auto getLookupTarget(Engine &anEngine) -> std::optional<TenantPrefix>;
-
-    auto createUpdate(Engine &anEngine) -> std::optional<Update>;
-    auto createRemove(Engine &anEngine) -> std::optional<Remove>;
-    auto createAddTenant(Engine &anEngine) -> std::optional<AddTenant>;
-    auto createRemoveTenant(Engine &anEngine) -> std::optional<RemoveTenant>;
-
-    std::bernoulli_distribution theNewPrefixInsertionDistribution;
-    std::bernoulli_distribution theRandomAddressLookupDistribution;
-    std::bernoulli_distribution theHotRouteLookupDistribution;
     DiscreteDist theOperationKindDistribution;
-    PrefixAddressCreator &thePrefixAddressCreator;
-    RouteCreator &theRouteCreator;
-    const InstalledPrefixes &theInstalledPrefixes;
+    LookupOperationCreator theLookupOperationCreator;
+    RouteOperationCreator theRouteOperationCreator;
+    TenantOperationCreator theTenantOperationCreator;
 };
 
 } // namespace mtlpm::generator
