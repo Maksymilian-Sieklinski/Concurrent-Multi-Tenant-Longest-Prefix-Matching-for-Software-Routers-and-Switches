@@ -3,46 +3,47 @@
 #include "core/shared_types.hpp"
 #include "generator/engine.hpp"
 #include "generator/operations.hpp"
+#include "generator/tenant_prefix.hpp"
+#include "generator/workload_parameters.hpp"
 #include "utils/random_access_set.hpp"
+#include <optional>
+#include <random>
+#include <unordered_set>
+#include <vector>
 
 namespace mtlpm::generator
 {
-
 class InstalledPrefixes
 {
   public:
-    explicit InstalledPrefixes(TenantCapacity aTenantCapacity);
+    explicit InstalledPrefixes(TenantCapacity aTenantCapacity,
+                               const RouteParameters &aRouteParameters);
 
-    auto addTenant(TenantId aTenantId, const TenantRoutes &aTenantRoutes) -> void;
+    auto addTenant(TenantId aTenantId, const TenantRoutes &aTenantRoutes, Engine &anEngine) -> void;
 
-    [[nodiscard]] auto getRandomPresentTenant(Engine &anEngine) const -> TenantId;
+    [[nodiscard]] auto getRandomTenantPrefixFromAll(Engine &anEngine) const
+        -> std::optional<TenantPrefix>;
 
-    [[nodiscard]] auto getRandomAbsentTenant(Engine &anEngine) const -> TenantId;
+    [[nodiscard]] auto getRandomTenantPrefixFromHot(Engine &anEngine) const
+        -> std::optional<TenantPrefix>;
 
-    [[nodiscard]] auto containsTenant(TenantId aTenantId) const -> bool;
+    [[nodiscard]] auto getRandomAbsentTenant(Engine &anEngine) const -> std::optional<TenantId>;
 
-    [[nodiscard]] auto tenantContainsPrefix(TenantId aTenantId, Prefix aPrefix) const -> bool;
+    [[nodiscard]] auto getRandomPresentTenant(Engine &anEngine) const -> std::optional<TenantId>;
 
-    [[nodiscard]] auto doesTenantHaveAnyPrefixes(TenantId aTenantId) const -> bool;
-
-    [[nodiscard]] auto getRandomTenantPrefix(TenantId aTenantId, Engine &anEngine) const -> Prefix;
-
-    auto applyOperation(const Operation &anOperation) -> void;
+    auto applyOperation(const Operation &anOperation, Engine &anEngine) -> void;
 
   private:
+    auto insertPrefix(TenantId aTenantId, Prefix aPrefix, Engine &anEngine) -> void;
+    auto removePrefix(TenantId aTenantId, Prefix aPrefix) -> void;
     auto removeTenant(TenantId aTenantId) -> void;
 
-    auto updatePrefix(TenantId aTenantId, Prefix aPrefix) -> void;
-
-    auto removePrefix(TenantId aTenantId, Prefix aPrefix) -> void;
-
-    auto throwIfOutsideTenantCapacity(TenantId aTenantId) const -> void;
-
-    auto throwOnAbsentOrOutOfCapacityTenant(TenantId aTenantId) const -> void;
-
+    utils::RandomAccessSet<TenantPrefix> theAllSet;
+    utils::RandomAccessSet<TenantPrefix> theHotSet;
     utils::RandomAccessSet<TenantId> thePresentTenants;
     utils::RandomAccessSet<TenantId> theAbsentTenants;
-    std::vector<utils::RandomAccessSet<Prefix>> theTenantsPrefixes;
+    std::vector<std::unordered_set<Prefix>> thePrefixesPerTenant;
+    std::bernoulli_distribution theIsHotPrefixDistribiution;
 };
 
 } // namespace mtlpm::generator

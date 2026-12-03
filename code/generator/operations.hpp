@@ -29,12 +29,27 @@ struct Remove
 };
 static_assert(std::is_aggregate<Remove>());
 
-using Operation = std::variant<Lookup, Update, Remove>;
+struct AddTenant
+{
+    TenantId theTenantId;
+    TenantRoutes theTenantRoutes;
+};
+static_assert(std::is_aggregate<AddTenant>());
+
+struct RemoveTenant
+{
+    TenantId theTenantId;
+};
+static_assert(std::is_aggregate<RemoveTenant>());
+
+using Operation = std::variant<Lookup, Update, Remove, AddTenant, RemoveTenant>;
 
 enum class OperationKind : std::uint8_t
 {
     Lookup,
     Update,
     Remove,
+    AddTenant,
+    RemoveTenant,
 };
 } // namespace mtlpm::generator

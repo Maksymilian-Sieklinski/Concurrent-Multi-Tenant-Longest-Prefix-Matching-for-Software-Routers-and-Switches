@@ -1,112 +1,128 @@
 #include "generator/installed_prefixes.hpp"
+#include "core/prefix.hpp"
 #include "core/shared_types.hpp"
+#include "generator/engine.hpp"
 #include "generator/operations.hpp"
+#include "generator/workload_parameters.hpp"
 #include "utils/overload.hpp"
+#include "utils/percentages.hpp"
+#include "utils/random_access_set.hpp"
+#include <cassert>
+#include <optional>
 #include <ranges>
-#include <stdexcept>
 #include <variant>
 
 namespace mtlpm::generator
 {
 
-InstalledPrefixes::InstalledPrefixes(TenantCapacity aTenantCapacity)
+namespace
 {
-    theTenantsPrefixes.resize(aTenantCapacity.value());
+template <typename T>
+auto getRandomIfNotEmpty(const utils::RandomAccessSet<T> &aSet, Engine &anEngine)
+    -> std::optional<T>
+{
+    if (aSet.empty())
+        return std::nullopt;
+    return aSet.getRandom(anEngine);
+}
+} // namespace
+
+InstalledPrefixes::InstalledPrefixes(TenantCapacity aTenantCapacity,
+                                     const RouteParameters &aRouteParameters)
+    : thePrefixesPerTenant(aTenantCapacity.value()),
+      theIsHotPrefixDistribiution{
+          utils::convertToProbabilityFromPerMille(aRouteParameters.theHotRoutesInPerMille)}
+{
     for (const auto myTenantId : std::views::iota(std::uint32_t{0}, aTenantCapacity.value()))
         theAbsentTenants.insert(TenantId{myTenantId});
 }
 
-auto InstalledPrefixes::getRandomPresentTenant(Engine &anEngine) const -> TenantId
+auto InstalledPrefixes::addTenant(TenantId aTenantId, const TenantRoutes &aTenantRoutes,
+                                  Engine &anEngine) -> void
 {
-    return thePresentTenants.getRandom(anEngine);
+    assert(theAbsentTenants.contains(aTenantId));
+
+    thePresentTenants.insert(aTenantId);
+    theAbsentTenants.erase(aTenantId);
+
+    for (const auto &myRoute : aTenantRoutes.theRoutes)
+        insertPrefix(aTenantId, myRoute.thePrefix, anEngine);
 }
 
-auto InstalledPrefixes::getRandomAbsentTenant(Engine &anEngine) const -> TenantId
+auto InstalledPrefixes::getRandomTenantPrefixFromAll(Engine &anEngine) const
+    -> std::optional<TenantPrefix>
 {
-    return theAbsentTenants.getRandom(anEngine);
+    return getRandomIfNotEmpty(theAllSet, anEngine);
 }
 
-auto InstalledPrefixes::containsTenant(TenantId aTenantId) const -> bool
+auto InstalledPrefixes::getRandomTenantPrefixFromHot(Engine &anEngine) const
+    -> std::optional<TenantPrefix>
 {
-    return thePresentTenants.contains(aTenantId);
+    return getRandomIfNotEmpty(theHotSet, anEngine);
 }
 
-auto InstalledPrefixes::tenantContainsPrefix(TenantId aTenantId, Prefix aPrefix) const -> bool
+auto InstalledPrefixes::getRandomAbsentTenant(Engine &anEngine) const -> std::optional<TenantId>
 {
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    return theTenantsPrefixes[aTenantId.value()].contains(aPrefix);
+    return getRandomIfNotEmpty(theAbsentTenants, anEngine);
 }
 
-auto InstalledPrefixes::doesTenantHaveAnyPrefixes(TenantId aTenantId) const -> bool
+auto InstalledPrefixes::getRandomPresentTenant(Engine &anEngine) const -> std::optional<TenantId>
 {
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    return !theTenantsPrefixes[aTenantId.value()].empty();
+    return getRandomIfNotEmpty(thePresentTenants, anEngine);
 }
 
-auto InstalledPrefixes::getRandomTenantPrefix(TenantId aTenantId, Engine &anEngine) const -> Prefix
+auto InstalledPrefixes::applyOperation(const Operation &anOperation, Engine &anEngine) -> void
 {
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    return theTenantsPrefixes[aTenantId.value()].getRandom(anEngine);
-}
-
-auto InstalledPrefixes::applyOperation(const Operation &anOperation) -> void
-{
-    auto myOverload = utils::Overload{
+    const auto myOverload = utils::Overload{
+        [](const Lookup &) -> void {},
         [&](const Update &anUpdate) -> void
-        { updatePrefix(anUpdate.theTenantId, anUpdate.thePrefix); },
+        { insertPrefix(anUpdate.theTenantId, anUpdate.thePrefix, anEngine); },
         [&](const Remove &aRemove) -> void
         { removePrefix(aRemove.theTenantId, aRemove.thePrefix); },
-        [](const Lookup &) {},
+        [&](const AddTenant &anAddTenant) -> void
+        { addTenant(anAddTenant.theTenantId, anAddTenant.theTenantRoutes, anEngine); },
+        [&](const RemoveTenant &aRemoveTenant) -> void { removeTenant(aRemoveTenant.theTenantId); },
     };
     std::visit(myOverload, anOperation);
 }
 
-auto InstalledPrefixes::addTenant(TenantId aTenantId, const TenantRoutes &aTenantRoutes) -> void
+auto InstalledPrefixes::insertPrefix(TenantId aTenantId, Prefix aPrefix, Engine &anEngine) -> void
 {
-    throwIfOutsideTenantCapacity(aTenantId);
-    if (thePresentTenants.contains(aTenantId))
-        throw std::logic_error(std::format("Tenant with id {} already exists", aTenantId.value()));
+    assert(thePresentTenants.contains(aTenantId));
+    const auto myIsNew = thePrefixesPerTenant[aTenantId.value()].insert(aPrefix).second;
 
-    theAbsentTenants.erase(aTenantId);
-    thePresentTenants.insert(aTenantId);
+    if (!myIsNew)
+        return;
 
-    auto &myPrefixSet = theTenantsPrefixes[aTenantId.value()];
-    for (const auto &[myPrefix, myNextHop] : aTenantRoutes.theRoutes)
-        myPrefixSet.insert(myPrefix);
-}
-
-auto InstalledPrefixes::removeTenant(TenantId aTenantId) -> void
-{
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    thePresentTenants.erase(aTenantId);
-    theAbsentTenants.insert(aTenantId);
-    theTenantsPrefixes[aTenantId.value()].clear();
-}
-
-auto InstalledPrefixes::updatePrefix(TenantId aTenantId, Prefix aPrefix) -> void
-{
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    theTenantsPrefixes[aTenantId.value()].insert(aPrefix);
+    const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = aPrefix};
+    theAllSet.insert(myTenantPrefix);
+    if (theIsHotPrefixDistribiution(anEngine))
+        theHotSet.insert(myTenantPrefix);
 }
 
 auto InstalledPrefixes::removePrefix(TenantId aTenantId, Prefix aPrefix) -> void
 {
-    throwOnAbsentOrOutOfCapacityTenant(aTenantId);
-    theTenantsPrefixes[aTenantId.value()].erase(aPrefix);
+    assert(thePresentTenants.contains(aTenantId));
+    assert(thePrefixesPerTenant[aTenantId.value()].contains(aPrefix));
+
+    const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = aPrefix};
+    theAllSet.erase(myTenantPrefix);
+    theHotSet.erase(myTenantPrefix);
+    thePrefixesPerTenant[aTenantId.value()].erase(aPrefix);
 }
 
-auto InstalledPrefixes::throwIfOutsideTenantCapacity(TenantId aTenantId) const -> void
+auto InstalledPrefixes::removeTenant(TenantId aTenantId) -> void
 {
-    if (aTenantId.value() >= theTenantsPrefixes.size())
-        throw std::logic_error(
-            std::format("Tenant with id {} is outside defined tenant capacity", aTenantId.value()));
-}
+    assert(thePresentTenants.contains(aTenantId));
+    for (const auto &myPrefix : thePrefixesPerTenant[aTenantId.value()])
+    {
+        const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = myPrefix};
+        theAllSet.erase(myTenantPrefix);
+        theHotSet.erase(myTenantPrefix);
+    }
 
-auto InstalledPrefixes::throwOnAbsentOrOutOfCapacityTenant(TenantId aTenantId) const -> void
-{
-    throwIfOutsideTenantCapacity(aTenantId);
-    if (!thePresentTenants.contains(aTenantId))
-        throw std::logic_error(std::format("Tenant with id {} doesn't exists", aTenantId.value()));
+    thePresentTenants.erase(aTenantId);
+    theAbsentTenants.insert(aTenantId);
+    thePrefixesPerTenant[aTenantId.value()].clear();
 }
-
 } // namespace mtlpm::generator

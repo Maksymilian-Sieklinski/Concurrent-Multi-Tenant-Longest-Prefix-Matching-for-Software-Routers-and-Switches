@@ -1,32 +1,69 @@
 #pragma once
 
+#include "core/address_bits.hpp"
+#include "core/prefix.hpp"
 #include "generator/operations.hpp"
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <variant>
+#include <vector>
 namespace mtlpm::generator
 {
 
-struct TenantsParameters
+struct TenantSizeClass
 {
-    std::uint32_t theCapacity = 10;
-    std::uint32_t theInitialCount = 10;
-    std::uint32_t theRoutesPerTenant = 100;
-    std::uint16_t theNextHopsPerTenant = 16;
+    std::uint32_t theWeight;
+    std::uint32_t theNumberOfRoutes;
 };
-static_assert(std::is_aggregate<TenantsParameters>());
+static_assert(std::is_aggregate<TenantSizeClass>());
 
-struct PrefixesParameters
+struct TenantParameters
 {
-    std::uint8_t theMinLength = 16;
-    std::uint8_t theMaxLength = 24;
+    std::uint32_t theCapacity;
+    std::uint32_t theInitialCount;
+    std::vector<TenantSizeClass> theSizeClasses;
 };
-static_assert(std::is_aggregate<PrefixesParameters>());
+static_assert(std::is_aggregate<TenantParameters>());
+
+struct AddressRange
+{
+    std::uint32_t theWeight;
+    Prefix theRoot;
+};
+static_assert(std::is_aggregate<AddressRange>());
+
+struct PrefixParameters
+{
+    std::vector<AddressRange> theAddressRanges;
+    std::array<std::uint32_t, std::size_t{ADDRESS_BITS} + 1> theLengthWeights;
+    std::vector<Prefix> theDefaultPrefixes;
+    std::uint8_t theSharedPrefixProbabilityInPercentage;
+};
+static_assert(std::is_aggregate<PrefixParameters>());
+
+struct RouteParameters
+{
+    std::uint16_t theNextHopsPerTenant;
+    std::uint16_t theHotRoutesInPerMille;
+};
+static_assert(std::is_aggregate<RouteParameters>());
+
+struct LookupParameters
+{
+    std::uint8_t theLookupsToHotRoutesInPercentage;
+    std::uint8_t theRandomAddressLookupProbabilityInPercentage;
+};
+static_assert(std::is_aggregate<LookupParameters>());
 
 struct OperationMix
 {
-    std::uint32_t theLookupWeight = 90;
-    std::uint32_t theUpdateWeight = 8;
-    std::uint32_t theRemoveWeight = 2;
+    std::uint32_t theLookupWeight;
+    std::uint32_t theUpdateWeight;
+    std::uint32_t theRemoveWeight;
+    std::uint32_t theAddTenantWeight;
+    std::uint32_t theRemoveTenantWeight;
 };
 // ensure that every operation has its field
 static_assert(std::variant_size_v<Operation> == sizeof(OperationMix) / sizeof(std::uint32_t));
@@ -34,17 +71,18 @@ static_assert(std::is_aggregate<OperationMix>());
 
 struct OperationParameters
 {
-    std::uint32_t theNumberOfOperations = 1000;
-    std::uint8_t theNewPrefixInsertionProbabilityInPercentage = 50;
-    std::uint8_t theRemovalOfAbsentPrefixProbabilityInPercentage = 10;
+    std::uint32_t theNumberOfOperations;
+    std::uint8_t theNewPrefixInsertionProbabilityInPercentage;
     OperationMix theOperationMix;
 };
 static_assert(std::is_aggregate<OperationParameters>());
 
 struct WorkloadParameters
 {
-    TenantsParameters theTenantsParameters;
-    PrefixesParameters thePrefixesParameters;
+    TenantParameters theTenantParameters;
+    PrefixParameters thePrefixParameters;
+    RouteParameters theRouteParameters;
+    LookupParameters theLookupParameters;
     OperationParameters theOperationParameters;
 };
 static_assert(std::is_aggregate<WorkloadParameters>());
