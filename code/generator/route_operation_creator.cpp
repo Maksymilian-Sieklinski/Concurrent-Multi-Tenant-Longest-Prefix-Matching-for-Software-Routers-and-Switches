@@ -17,38 +17,36 @@ RouteOperationCreator::RouteOperationCreator(const OperationParameters &anOperat
 
 auto RouteOperationCreator::createUpdate(Engine &anEngine) -> std::optional<Update>
 {
-    return theInstalledPrefixes.getRandomTenantPrefixFromAll(anEngine).transform(
-        [&](TenantPrefix aTenantPrefix)
-        {
-            const auto [myTenantId, myPrefix] = aTenantPrefix;
-            if (theNewPrefixInsertionDistribution(anEngine))
-            {
-                const auto myRoute = theRouteCreator.getRandomRoute(myTenantId, anEngine);
-                return Update{
-                    .theTenantId = myTenantId,
-                    .thePrefix = myRoute.thePrefix,
-                    .theNextHop = myRoute.theNextHop,
-                };
-            }
-            return Update{
-                .theTenantId = myTenantId,
-                .thePrefix = myPrefix,
-                .theNextHop = theRouteCreator.getRandomNextHop(anEngine),
-            };
-        });
+    const auto myTarget = theInstalledPrefixes.getRandomTenantPrefixFromAll(anEngine);
+    if (!myTarget)
+        return std::nullopt;
+    const auto [myTenantId, myPrefix] = *myTarget;
+    if (theNewPrefixInsertionDistribution(anEngine))
+    {
+        const auto myRoute = theRouteCreator.getRandomRoute(myTenantId, anEngine);
+        return Update{
+            .theTenantId = myTenantId,
+            .thePrefix = myRoute.thePrefix,
+            .theNextHop = myRoute.theNextHop,
+        };
+    }
+    return Update{
+        .theTenantId = myTenantId,
+        .thePrefix = myPrefix,
+        .theNextHop = theRouteCreator.getRandomNextHop(anEngine),
+    };
 }
 
 auto RouteOperationCreator::createRemove(Engine &anEngine) -> std::optional<Remove>
 {
-    return theInstalledPrefixes.getRandomTenantPrefixFromAll(anEngine).transform(
-        [&](TenantPrefix aTenantPrefix)
-        {
-            const auto [myTenantId, myPrefix] = aTenantPrefix;
-            return Remove{
-                .theTenantId = myTenantId,
-                .thePrefix = myPrefix,
-            };
-        });
+    const auto myTarget = theInstalledPrefixes.getRandomTenantPrefixFromAll(anEngine);
+    if (!myTarget)
+        return std::nullopt;
+    const auto [myTenantId, myPrefix] = *myTarget;
+    return Remove{
+        .theTenantId = myTenantId,
+        .thePrefix = myPrefix,
+    };
 }
 
 } // namespace mtlpm::generator

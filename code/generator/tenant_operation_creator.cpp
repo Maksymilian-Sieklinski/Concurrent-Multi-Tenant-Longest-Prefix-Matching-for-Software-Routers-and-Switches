@@ -13,20 +13,21 @@ TenantOperationCreator::TenantOperationCreator(RouteCreator &aRouteCreator,
 
 auto TenantOperationCreator::createAddTenant(Engine &anEngine) -> std::optional<AddTenant>
 {
-    return theInstalledPrefixes.getRandomAbsentTenant(anEngine).transform(
-        [&](TenantId aTenantId)
-        {
-            return AddTenant{
-                .theTenantId = aTenantId,
-                .theTenantRoutes = theRouteCreator.createTenantRoutes(aTenantId, anEngine),
-            };
-        });
+    const auto myTenantId = theInstalledPrefixes.getRandomAbsentTenant(anEngine);
+    if (!myTenantId)
+        return std::nullopt;
+    return AddTenant{
+        .theTenantId = *myTenantId,
+        .theTenantRoutes = theRouteCreator.createTenantRoutes(*myTenantId, anEngine),
+    };
 }
 
 auto TenantOperationCreator::createRemoveTenant(Engine &anEngine) -> std::optional<RemoveTenant>
 {
-    return theInstalledPrefixes.getRandomPresentTenant(anEngine).transform(
-        [&](TenantId aTenantId) { return RemoveTenant{.theTenantId = aTenantId}; });
+    const auto myTenantId = theInstalledPrefixes.getRandomPresentTenant(anEngine);
+    if (!myTenantId)
+        return std::nullopt;
+    return RemoveTenant{.theTenantId = *myTenantId};
 }
 
 } // namespace mtlpm::generator

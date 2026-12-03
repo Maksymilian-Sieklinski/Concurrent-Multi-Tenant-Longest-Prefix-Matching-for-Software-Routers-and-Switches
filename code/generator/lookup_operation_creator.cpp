@@ -1,5 +1,4 @@
 #include "generator/lookup_operation_creator.hpp"
-#include "core/shared_types.hpp"
 #include "utils/percentages.hpp"
 #include <optional>
 
@@ -26,23 +25,24 @@ auto LookupOperationCreator::createLookup(Engine &anEngine) -> std::optional<Loo
 auto LookupOperationCreator::createRandomAddressLookup(Engine &anEngine) -> std::optional<Lookup>
 {
     const auto myTenantId = theInstalledPrefixes.getRandomPresentTenant(anEngine);
-    const auto myAddress = thePrefixAddressCreator.getRandomRangeAddress(anEngine);
-    return myTenantId.transform(
-        [myAddress](TenantId aTenantId)
-        { return Lookup{.theTenantId = aTenantId, .theAddress = myAddress}; });
+    if (!myTenantId)
+        return std::nullopt;
+    return Lookup{
+        .theTenantId = *myTenantId,
+        .theAddress = thePrefixAddressCreator.getRandomRangeAddress(anEngine),
+    };
 }
 
 auto LookupOperationCreator::createInstalledAddressLookup(Engine &anEngine) -> std::optional<Lookup>
 {
-    return getLookupTarget(anEngine).transform(
-        [&](TenantPrefix aTenantPrefix)
-        {
-            const auto [myTenantId, myPrefix] = aTenantPrefix;
-            return Lookup{
-                .theTenantId = myTenantId,
-                .theAddress = thePrefixAddressCreator.getAddressFromPrefix(myPrefix, anEngine),
-            };
-        });
+    const auto myTarget = getLookupTarget(anEngine);
+    if (!myTarget)
+        return std::nullopt;
+    const auto [myTenantId, myPrefix] = *myTarget;
+    return Lookup{
+        .theTenantId = myTenantId,
+        .theAddress = thePrefixAddressCreator.getAddressFromPrefix(myPrefix, anEngine),
+    };
 }
 
 auto LookupOperationCreator::getLookupTarget(Engine &anEngine) -> std::optional<TenantPrefix>
