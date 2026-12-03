@@ -1,4 +1,4 @@
-#include "generator/tenant_attributes.hpp"
+#include "generator/routes/tenant_attributes.hpp"
 #include "utils/split_by_weights.hpp"
 #include <algorithm>
 #include <ranges>

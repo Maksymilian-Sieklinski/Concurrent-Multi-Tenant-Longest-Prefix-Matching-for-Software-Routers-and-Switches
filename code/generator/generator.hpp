@@ -1,6 +1,6 @@
 #pragma once
 #include "core/shared_types.hpp"
-#include "generator/validated_workload_parameters.hpp"
+#include "generator/parameters/validated_workload_parameters.hpp"
 #include "generator/workload.hpp"
 #include <utility>
 

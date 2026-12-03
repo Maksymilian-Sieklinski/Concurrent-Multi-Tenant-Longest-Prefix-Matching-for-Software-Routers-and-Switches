@@ -1,10 +1,10 @@
 #pragma once
 #include "generator/engine.hpp"
-#include "generator/installed_prefixes.hpp"
-#include "generator/operations.hpp"
-#include "generator/prefix_address_creator.hpp"
-#include "generator/tenant_prefix.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/operations/operations.hpp"
+#include "generator/parameters/workload_parameters.hpp"
+#include "generator/routes/prefix_address_creator.hpp"
+#include "generator/state/installed_prefixes.hpp"
+#include "generator/state/tenant_prefix.hpp"
 #include <optional>
 #include <random>
 

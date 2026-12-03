@@ -1,7 +1,7 @@
 #pragma once
 #include "core/shared_types.hpp"
 #include "generator/engine.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/parameters/workload_parameters.hpp"
 #include "utils/tagged.hpp"
 #include <cstddef>
 #include <cstdint>

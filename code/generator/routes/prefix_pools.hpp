@@ -2,9 +2,9 @@
 #include "core/prefix.hpp"
 #include "core/shared_types.hpp"
 #include "generator/engine.hpp"
-#include "generator/prefix_address_creator.hpp"
-#include "generator/tenant_attributes.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/parameters/workload_parameters.hpp"
+#include "generator/routes/prefix_address_creator.hpp"
+#include "generator/routes/tenant_attributes.hpp"
 #include <cstdint>
 #include <vector>
 

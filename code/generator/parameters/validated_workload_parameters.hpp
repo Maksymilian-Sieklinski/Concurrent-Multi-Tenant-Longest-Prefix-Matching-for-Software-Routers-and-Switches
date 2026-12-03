@@ -1,5 +1,5 @@
 #pragma once
-#include "generator/workload_parameters.hpp"
+#include "generator/parameters/workload_parameters.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>

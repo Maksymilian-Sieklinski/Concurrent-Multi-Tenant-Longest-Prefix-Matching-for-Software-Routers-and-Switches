@@ -1,8 +1,8 @@
-#include "generator/prefix_address_creator.hpp"
+#include "generator/routes/prefix_address_creator.hpp"
 #include "core/prefix.hpp"
 #include "core/shared_types.hpp"
 #include "generator/engine.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/parameters/workload_parameters.hpp"
 #include "utils/split_by_weights.hpp"
 #include <algorithm>
 #include <iterator>

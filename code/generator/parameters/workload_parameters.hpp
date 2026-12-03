@@ -2,7 +2,7 @@
 
 #include "core/address_bits.hpp"
 #include "core/prefix.hpp"
-#include "generator/operations.hpp"
+#include "generator/operations/operations.hpp"
 #include <array>
 #include <bit>
 #include <cstddef>

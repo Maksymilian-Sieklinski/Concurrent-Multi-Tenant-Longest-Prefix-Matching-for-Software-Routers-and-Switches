@@ -1,9 +1,9 @@
 #pragma once
 #include "generator/engine.hpp"
-#include "generator/installed_prefixes.hpp"
-#include "generator/operations.hpp"
-#include "generator/route_creator.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/operations/operations.hpp"
+#include "generator/parameters/workload_parameters.hpp"
+#include "generator/routes/route_creator.hpp"
+#include "generator/state/installed_prefixes.hpp"
 #include <optional>
 #include <random>
 

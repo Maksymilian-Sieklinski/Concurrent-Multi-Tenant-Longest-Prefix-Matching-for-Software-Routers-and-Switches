@@ -1,6 +1,6 @@
-#include "generator/route_creator.hpp"
+#include "generator/routes/route_creator.hpp"
 #include "core/shared_types.hpp"
-#include "generator/tenant_attributes.hpp"
+#include "generator/routes/tenant_attributes.hpp"
 #include "utils/percentages.hpp"
 #include <algorithm>
 #include <iterator>

@@ -1,6 +1,6 @@
 #include "generator/workload_builder.hpp"
 #include "core/shared_types.hpp"
-#include "generator/operations.hpp"
+#include "generator/operations/operations.hpp"
 #include "generator/workload.hpp"
 #include <ranges>
 

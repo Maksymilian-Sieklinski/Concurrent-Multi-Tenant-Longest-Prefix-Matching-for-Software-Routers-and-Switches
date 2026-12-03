@@ -1,13 +1,13 @@
 #pragma once
 #include "generator/engine.hpp"
-#include "generator/installed_prefixes.hpp"
-#include "generator/lookup_operation_creator.hpp"
-#include "generator/operations.hpp"
-#include "generator/prefix_address_creator.hpp"
-#include "generator/route_creator.hpp"
-#include "generator/route_operation_creator.hpp"
-#include "generator/tenant_operation_creator.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/operations/lookup_operation_creator.hpp"
+#include "generator/operations/operations.hpp"
+#include "generator/operations/route_operation_creator.hpp"
+#include "generator/operations/tenant_operation_creator.hpp"
+#include "generator/parameters/workload_parameters.hpp"
+#include "generator/routes/prefix_address_creator.hpp"
+#include "generator/routes/route_creator.hpp"
+#include "generator/state/installed_prefixes.hpp"
 #include <optional>
 
 namespace mtlpm::generator

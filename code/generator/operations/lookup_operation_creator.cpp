@@ -1,4 +1,4 @@
-#include "generator/lookup_operation_creator.hpp"
+#include "generator/operations/lookup_operation_creator.hpp"
 #include "utils/percentages.hpp"
 #include <optional>
 

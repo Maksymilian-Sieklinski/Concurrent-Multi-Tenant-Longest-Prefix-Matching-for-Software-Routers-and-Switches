@@ -1,6 +1,6 @@
-#include "generator/prefix_pools.hpp"
+#include "generator/routes/prefix_pools.hpp"
 #include "core/prefix.hpp"
-#include "generator/tenant_attributes.hpp"
+#include "generator/routes/tenant_attributes.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cstddef>

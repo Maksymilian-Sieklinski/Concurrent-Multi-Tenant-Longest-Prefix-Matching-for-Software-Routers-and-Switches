@@ -2,9 +2,9 @@
 #include "core/prefix.hpp"
 #include "core/shared_types.hpp"
 #include "generator/engine.hpp"
-#include "generator/operations.hpp"
-#include "generator/tenant_prefix.hpp"
-#include "generator/workload_parameters.hpp"
+#include "generator/operations/operations.hpp"
+#include "generator/parameters/workload_parameters.hpp"
+#include "generator/state/tenant_prefix.hpp"
 #include "utils/random_access_set.hpp"
 #include <optional>
 #include <random>
