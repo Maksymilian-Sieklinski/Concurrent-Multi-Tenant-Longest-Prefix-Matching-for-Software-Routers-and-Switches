@@ -1,7 +1,7 @@
 #pragma once
 #include "core/shared_types.hpp"
+#include "generator/validated_workload_parameters.hpp"
 #include "generator/workload.hpp"
-#include "generator/workload_parameters.hpp"
 #include <utility>
 
 namespace mtlpm::generator
@@ -9,7 +9,7 @@ namespace mtlpm::generator
 class Generator
 {
   public:
-    explicit Generator(WorkloadParameters aWorkloadParameters)
+    explicit Generator(ValidatedWorkloadParameters aWorkloadParameters)
         : theWorkloadParameters{std::move(aWorkloadParameters)}
     {
     }
@@ -17,7 +17,7 @@ class Generator
     [[nodiscard]] auto generateWorkload(Seed aSeed) const -> Workload;
 
   private:
-    WorkloadParameters theWorkloadParameters;
+    ValidatedWorkloadParameters theWorkloadParameters;
 };
 
 } // namespace mtlpm::generator

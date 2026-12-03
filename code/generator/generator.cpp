@@ -8,7 +8,7 @@ namespace mtlpm::generator
 
 auto Generator::generateWorkload(Seed aSeed) const -> Workload
 {
-    return WorkloadBuilder{theWorkloadParameters, aSeed}.build();
+    return WorkloadBuilder{theWorkloadParameters.get(), aSeed}.build();
 }
 
 } // namespace mtlpm::generator
