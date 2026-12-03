@@ -20,14 +20,14 @@ auto extractRootPrefixes(const PrefixParameters &aPrefixParameters) -> std::vect
            std::ranges::to<std::vector>();
 }
 
-auto createRootPrefixDistribiution(const PrefixParameters &aPrefixParameters) -> DiscreteDist
+auto createRootPrefixDistribution(const PrefixParameters &aPrefixParameters) -> DiscreteDist
 {
     const auto &myAddressRanges = aPrefixParameters.theAddressRanges;
     const auto myWeights = myAddressRanges | std::views::transform(&AddressRange::theWeight);
     return DiscreteDist(myWeights.begin(), myWeights.end());
 }
 
-auto createPrefixLengthDistribiution(const PrefixParameters &aPrefixParameters) -> DiscreteDist
+auto createPrefixLengthDistribution(const PrefixParameters &aPrefixParameters) -> DiscreteDist
 {
     const auto &myLengthWeights = aPrefixParameters.theLengthWeights;
     return DiscreteDist{myLengthWeights.begin(), myLengthWeights.end()};
@@ -36,15 +36,15 @@ auto createPrefixLengthDistribiution(const PrefixParameters &aPrefixParameters) 
 
 PrefixAddressCreator::PrefixAddressCreator(const PrefixParameters &aPrefixParameters)
     : theRootPrefixes(extractRootPrefixes(aPrefixParameters)),
-      theRootPrefixDistribiution(createRootPrefixDistribiution(aPrefixParameters)),
-      thePrefixLengthDistribiution(createPrefixLengthDistribiution(aPrefixParameters)),
+      theRootPrefixDistribution(createRootPrefixDistribution(aPrefixParameters)),
+      thePrefixLengthDistribution(createPrefixLengthDistribution(aPrefixParameters)),
       theLengthWeights(aPrefixParameters.theLengthWeights)
 {
 }
 
 auto PrefixAddressCreator::getPrefix(AddressRangeIndex aRange, Engine &anEngine) -> Prefix
 {
-    const auto myLength = static_cast<std::uint8_t>(thePrefixLengthDistribiution(anEngine));
+    const auto myLength = static_cast<std::uint8_t>(thePrefixLengthDistribution(anEngine));
     return createPrefix(aRange, myLength, anEngine);
 }
 
@@ -81,7 +81,7 @@ auto PrefixAddressCreator::getRandomRangeAddress(Engine &anEngine) -> Address
 
 auto PrefixAddressCreator::getAddressFromPrefix(Prefix aPrefix, Engine &anEngine) -> Address
 {
-    auto myAddressBits = theRandomBitsDistribiution(anEngine);
+    auto myAddressBits = theRandomBitsDistribution(anEngine);
     myAddressBits &= ~prefixMask(aPrefix.theLength());
     myAddressBits |= aPrefix.theBits();
     return Address{myAddressBits};
@@ -89,7 +89,7 @@ auto PrefixAddressCreator::getAddressFromPrefix(Prefix aPrefix, Engine &anEngine
 
 auto PrefixAddressCreator::getRandomAddressRangeIndex(Engine &anEngine) -> AddressRangeIndex
 {
-    return AddressRangeIndex{theRootPrefixDistribiution(anEngine)};
+    return AddressRangeIndex{theRootPrefixDistribution(anEngine)};
 }
 
 } // namespace mtlpm::generator

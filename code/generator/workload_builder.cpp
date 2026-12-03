@@ -42,7 +42,7 @@ auto WorkloadBuilder::createOperations() -> std::vector<Operation>
         auto myOperation = theOperationCreator.nextOperation(theEngine);
         myCounter++;
         if (!myOperation)
-            continue; // skip immpossible to complete operations
+            continue; // skip impossible to complete operations
         theInstalledPrefixes.applyOperation(*myOperation, theEngine);
         myOperations.emplace_back(std::move(*myOperation));
     }

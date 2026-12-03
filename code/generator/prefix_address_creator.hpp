@@ -31,11 +31,11 @@ class PrefixAddressCreator
     auto createPrefix(AddressRangeIndex aRange, std::uint8_t aLength, Engine &anEngine) -> Prefix;
 
     std::vector<Prefix> theRootPrefixes;
-    DiscreteDist theRootPrefixDistribiution;
-    DiscreteDist thePrefixLengthDistribiution;
+    DiscreteDist theRootPrefixDistribution;
+    DiscreteDist thePrefixLengthDistribution;
     std::array<std::uint32_t, std::size_t{ADDRESS_BITS} + 1> theLengthWeights;
     std::uniform_int_distribution<std::uint32_t>
-        theRandomBitsDistribiution; // by default from 0 to max valie of uint32
+        theRandomBitsDistribution; // by default from 0 to max value of uint32
 };
 
 } // namespace mtlpm::generator

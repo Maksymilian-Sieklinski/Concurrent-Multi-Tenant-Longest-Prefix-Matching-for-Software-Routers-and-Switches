@@ -13,10 +13,10 @@ RouteCreator::RouteCreator(const PrefixParameters &aPrefixParameters,
                            const RouteParameters &aRouteParameters,
                            PrefixAddressCreator &aPrefixAddressCreator, PrefixPools &aPrefixPools,
                            TenantAttributes &aTenantAttributes)
-    : theIsSharedDistribiution{utils::convertToProbabilityFromPercentages(
+    : theIsSharedDistribution{utils::convertToProbabilityFromPercentages(
           aPrefixParameters.theSharedPrefixProbabilityInPercentage)},
-      theNextHopDistribiution{
-          0, static_cast<std::uint16_t>(aRouteParameters.theNextHopsPerTenant - 1)},
+      theNextHopDistribution{0,
+                             static_cast<std::uint16_t>(aRouteParameters.theNextHopsPerTenant - 1)},
       theDefaultPrefixes{aPrefixParameters.theDefaultPrefixes},
       thePrefixAddressCreator{aPrefixAddressCreator}, thePrefixPools{aPrefixPools},
       theTenantAttributes{aTenantAttributes}
@@ -52,8 +52,7 @@ auto RouteCreator::createTenantPrefixes(TenantId aTenantId, Engine &anEngine) co
 
 auto RouteCreator::getSharedCount(std::uint32_t aCount, Engine &anEngine) const -> std::uint32_t
 {
-    return std::binomial_distribution<std::uint32_t>{aCount,
-                                                     theIsSharedDistribiution.p()}(anEngine);
+    return std::binomial_distribution<std::uint32_t>{aCount, theIsSharedDistribution.p()}(anEngine);
 }
 
 auto RouteCreator::createRoutes(const std::vector<Prefix> &aPrefixes, Engine &anEngine)
@@ -74,13 +73,13 @@ auto RouteCreator::createRoutes(const std::vector<Prefix> &aPrefixes, Engine &an
 
 auto RouteCreator::getRandomNextHop(Engine &anEngine) -> NextHop
 {
-    return NextHop{theNextHopDistribiution(anEngine)};
+    return NextHop{theNextHopDistribution(anEngine)};
 }
 
 auto RouteCreator::getRandomRoute(TenantId aTenantId, Engine &anEngine) -> Route
 {
     const auto myTenantRange = theTenantAttributes.getRangeIndex(aTenantId);
-    const auto myPrefix = theIsSharedDistribiution(anEngine)
+    const auto myPrefix = theIsSharedDistribution(anEngine)
                               ? thePrefixPools.getPrefix(myTenantRange, anEngine)
                               : thePrefixAddressCreator.getPrefix(myTenantRange, anEngine);
     return Route{.thePrefix = myPrefix, .theNextHop = getRandomNextHop(anEngine)};

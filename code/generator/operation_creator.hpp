@@ -35,10 +35,10 @@ class OperationCreator
     auto createAddTenant(Engine &anEngine) -> std::optional<AddTenant>;
     auto createRemoveTenant(Engine &anEngine) -> std::optional<RemoveTenant>;
 
-    std::bernoulli_distribution theNewPrefixInsertionDistribiution;
-    std::bernoulli_distribution theRandomAddressLookupDistribiution;
-    std::bernoulli_distribution theHotRouteLookupDistribiution;
-    DiscreteDist theOpeartionKindDistribiution;
+    std::bernoulli_distribution theNewPrefixInsertionDistribution;
+    std::bernoulli_distribution theRandomAddressLookupDistribution;
+    std::bernoulli_distribution theHotRouteLookupDistribution;
+    DiscreteDist theOperationKindDistribution;
     PrefixAddressCreator &thePrefixAddressCreator;
     RouteCreator &theRouteCreator;
     const InstalledPrefixes &theInstalledPrefixes;

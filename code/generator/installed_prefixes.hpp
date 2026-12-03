@@ -43,7 +43,7 @@ class InstalledPrefixes
     utils::RandomAccessSet<TenantId> thePresentTenants;
     utils::RandomAccessSet<TenantId> theAbsentTenants;
     std::vector<std::unordered_set<Prefix>> thePrefixesPerTenant;
-    std::bernoulli_distribution theIsHotPrefixDistribiution;
+    std::bernoulli_distribution theIsHotPrefixDistribution;
 };
 
 } // namespace mtlpm::generator

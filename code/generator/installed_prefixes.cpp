@@ -30,7 +30,7 @@ auto getRandomIfNotEmpty(const utils::RandomAccessSet<T> &aSet, Engine &anEngine
 InstalledPrefixes::InstalledPrefixes(TenantCapacity aTenantCapacity,
                                      const RouteParameters &aRouteParameters)
     : thePrefixesPerTenant(aTenantCapacity.value()),
-      theIsHotPrefixDistribiution{
+      theIsHotPrefixDistribution{
           utils::convertToProbabilityFromPerMille(aRouteParameters.theHotRoutesInPerMille)}
 {
     for (const auto myTenantId : std::views::iota(std::uint32_t{0}, aTenantCapacity.value()))
@@ -96,7 +96,7 @@ auto InstalledPrefixes::insertPrefix(TenantId aTenantId, Prefix aPrefix, Engine 
 
     const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = aPrefix};
     theAllSet.insert(myTenantPrefix);
-    if (theIsHotPrefixDistribiution(anEngine))
+    if (theIsHotPrefixDistribution(anEngine))
         theHotSet.insert(myTenantPrefix);
 }
 

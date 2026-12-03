@@ -29,8 +29,8 @@ class RouteCreator
     auto getSharedCount(std::uint32_t aCount, Engine &anEngine) const -> std::uint32_t;
     auto createRoutes(const std::vector<Prefix> &aPrefixes, Engine &anEngine) -> std::vector<Route>;
 
-    std::bernoulli_distribution theIsSharedDistribiution;
-    std::uniform_int_distribution<std::uint16_t> theNextHopDistribiution;
+    std::bernoulli_distribution theIsSharedDistribution;
+    std::uniform_int_distribution<std::uint16_t> theNextHopDistribution;
     std::vector<Prefix> theDefaultPrefixes;
     PrefixAddressCreator &thePrefixAddressCreator;
     PrefixPools &thePrefixPools;

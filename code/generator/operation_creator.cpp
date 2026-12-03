@@ -14,7 +14,7 @@ namespace mtlpm::generator
 
 namespace
 {
-auto createOperationKindDistribiution(const OperationMix &anOperationMix) -> DiscreteDist
+auto createOperationKindDistribution(const OperationMix &anOperationMix) -> DiscreteDist
 {
     const auto myWeights = anOperationMix.toWeightsArray();
     return DiscreteDist{myWeights.begin(), myWeights.end()};
@@ -27,14 +27,14 @@ OperationCreator::OperationCreator(const OperationParameters &anOperationParamet
                                    PrefixAddressCreator &aPrefixAddressCreator,
                                    RouteCreator &aRouteCreator,
                                    const InstalledPrefixes &aInstalledPrefixes)
-    : theNewPrefixInsertionDistribiution{utils::convertToProbabilityFromPercentages(
+    : theNewPrefixInsertionDistribution{utils::convertToProbabilityFromPercentages(
           anOperationParameters.theNewPrefixInsertionProbabilityInPercentage)},
-      theRandomAddressLookupDistribiution{utils::convertToProbabilityFromPercentages(
+      theRandomAddressLookupDistribution{utils::convertToProbabilityFromPercentages(
           aLookupParameters.theRandomAddressLookupProbabilityInPercentage)},
-      theHotRouteLookupDistribiution{utils::convertToProbabilityFromPercentages(
+      theHotRouteLookupDistribution{utils::convertToProbabilityFromPercentages(
           aLookupParameters.theLookupsToHotRoutesInPercentage)},
-      theOpeartionKindDistribiution(
-          createOperationKindDistribiution(anOperationParameters.theOperationMix)),
+      theOperationKindDistribution(
+          createOperationKindDistribution(anOperationParameters.theOperationMix)),
       thePrefixAddressCreator{aPrefixAddressCreator}, theRouteCreator{aRouteCreator},
       theInstalledPrefixes{aInstalledPrefixes}
 {
@@ -60,13 +60,13 @@ auto OperationCreator::nextOperation(Engine &anEngine) -> std::optional<Operatio
 
 auto OperationCreator::getOperationKind(Engine &anEngine) -> OperationKind
 {
-    return static_cast<OperationKind>(theOpeartionKindDistribiution(anEngine));
+    return static_cast<OperationKind>(theOperationKindDistribution(anEngine));
 }
 
 auto OperationCreator::createLookup(Engine &anEngine) -> std::optional<Lookup>
 {
-    return theRandomAddressLookupDistribiution(anEngine) ? createRandomAddressLookup(anEngine)
-                                                         : createInstalledAddressLookup(anEngine);
+    return theRandomAddressLookupDistribution(anEngine) ? createRandomAddressLookup(anEngine)
+                                                        : createInstalledAddressLookup(anEngine);
 }
 
 auto OperationCreator::createRandomAddressLookup(Engine &anEngine) -> std::optional<Lookup>
@@ -93,7 +93,7 @@ auto OperationCreator::createInstalledAddressLookup(Engine &anEngine) -> std::op
 
 auto OperationCreator::getLookupTarget(Engine &anEngine) -> std::optional<TenantPrefix>
 {
-    if (theHotRouteLookupDistribiution(anEngine))
+    if (theHotRouteLookupDistribution(anEngine))
         if (const auto myHotTarget = theInstalledPrefixes.getRandomTenantPrefixFromHot(anEngine))
             return myHotTarget;
     return theInstalledPrefixes.getRandomTenantPrefixFromAll(anEngine);
@@ -105,7 +105,7 @@ auto OperationCreator::createUpdate(Engine &anEngine) -> std::optional<Update>
         [&](TenantPrefix aTenantPrefix)
         {
             const auto [myTenantId, myPrefix] = aTenantPrefix;
-            if (theNewPrefixInsertionDistribiution(anEngine))
+            if (theNewPrefixInsertionDistribution(anEngine))
             {
                 const auto myRoute = theRouteCreator.getRandomRoute(myTenantId, anEngine);
                 return Update{
