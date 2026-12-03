@@ -38,34 +38,34 @@ static_assert(std::is_aggregate<AddressRange>());
 
 struct PrefixParameters
 {
-    std::vector<AddressRange> theAddressRanges;
+    std::vector<AddressRange> theAddressRanges{{.theWeight = 1, .theRoot = Prefix{0, 0}}};
     std::array<std::uint32_t, std::size_t{ADDRESS_BITS} + 1> theLengthWeights;
-    std::vector<Prefix> theDefaultPrefixes;
-    std::uint8_t theSharedPrefixProbabilityInPercentage;
+    std::vector<Prefix> theDefaultPrefixes{};
+    std::uint8_t theSharedPrefixProbabilityInPercentage{0};
 };
 static_assert(std::is_aggregate<PrefixParameters>());
 
 struct RouteParameters
 {
     std::uint16_t theNextHopsPerTenant;
-    std::uint16_t theHotRoutesInPerMille;
+    std::uint16_t theHotRoutesInPerMille{0};
 };
 static_assert(std::is_aggregate<RouteParameters>());
 
 struct LookupParameters
 {
-    std::uint8_t theLookupsToHotRoutesInPercentage;
-    std::uint8_t theRandomAddressLookupProbabilityInPercentage;
+    std::uint8_t theLookupsToHotRoutesInPercentage{0};
+    std::uint8_t theRandomAddressLookupProbabilityInPercentage{0};
 };
 static_assert(std::is_aggregate<LookupParameters>());
 
 struct OperationMix
 {
-    std::uint32_t theLookupWeight;
-    std::uint32_t theUpdateWeight;
-    std::uint32_t theRemoveWeight;
-    std::uint32_t theAddTenantWeight;
-    std::uint32_t theRemoveTenantWeight;
+    std::uint32_t theLookupWeight{0};
+    std::uint32_t theUpdateWeight{0};
+    std::uint32_t theRemoveWeight{0};
+    std::uint32_t theAddTenantWeight{0};
+    std::uint32_t theRemoveTenantWeight{0};
 
     [[nodiscard]] constexpr auto toWeightsArray() const noexcept
         -> std::array<std::uint32_t, std::variant_size_v<Operation>>
