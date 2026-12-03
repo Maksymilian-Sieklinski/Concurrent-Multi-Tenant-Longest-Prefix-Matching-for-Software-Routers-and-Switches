@@ -6,11 +6,8 @@
 #include "generator/route_creator.hpp"
 #include "utils/percentages.hpp"
 #include <array>
-#include <bit>
-#include <cstdint>
 #include <optional>
 #include <utility>
-#include <variant>
 
 namespace mtlpm::generator
 {
@@ -19,8 +16,7 @@ namespace
 {
 auto createOperationKindDistribiution(const OperationMix &anOperationMix) -> DiscreteDist
 {
-    const auto myWeights =
-        std::bit_cast<std::array<std::uint32_t, std::variant_size_v<Operation>>>(anOperationMix);
+    const auto myWeights = anOperationMix.toWeightsArray();
     return DiscreteDist{myWeights.begin(), myWeights.end()};
 }
 

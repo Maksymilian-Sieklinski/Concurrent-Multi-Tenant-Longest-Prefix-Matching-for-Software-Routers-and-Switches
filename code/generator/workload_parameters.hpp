@@ -4,11 +4,13 @@
 #include "core/prefix.hpp"
 #include "generator/operations.hpp"
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
 #include <variant>
 #include <vector>
+
 namespace mtlpm::generator
 {
 
@@ -64,6 +66,12 @@ struct OperationMix
     std::uint32_t theRemoveWeight;
     std::uint32_t theAddTenantWeight;
     std::uint32_t theRemoveTenantWeight;
+
+    [[nodiscard]] constexpr auto toWeightsArray() const noexcept
+        -> std::array<std::uint32_t, std::variant_size_v<Operation>>
+    {
+        return std::bit_cast<std::array<std::uint32_t, std::variant_size_v<Operation>>>(*this);
+    }
 };
 // ensure that every operation has its field
 static_assert(std::variant_size_v<Operation> == sizeof(OperationMix) / sizeof(std::uint32_t));
