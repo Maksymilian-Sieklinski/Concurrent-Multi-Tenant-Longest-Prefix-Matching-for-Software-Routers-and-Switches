@@ -18,6 +18,7 @@ static_assert(multi_tenant::MultiTenantForwardingTable<Oracle>);
 static_assert(multi_tenant::MultiTenantForwardingTable<PerTenantBinaryTrie>);
 
 using MultiTenantImplementations = ::testing::Types<Oracle, PerTenantBinaryTrie>;
+using DifferentialImplementations = ::testing::Types<PerTenantBinaryTrie>;
 
 struct ImplementationNames
 {
