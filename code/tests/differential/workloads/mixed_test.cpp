@@ -9,12 +9,12 @@ namespace mtlpm::tests::differential
 {
 
 template <typename Table>
-class MixedWorkload : public ::testing::Test
+class Mixed : public ::testing::Test
 {
 };
-TYPED_TEST_SUITE(MixedWorkload, DifferentialImplementations, ImplementationNames);
+TYPED_TEST_SUITE(Mixed, DifferentialImplementations, ImplementationNames);
 
-TYPED_TEST(MixedWorkload, MatchesOracle)
+TYPED_TEST(Mixed, AllOperationKindsInterleave)
 {
     const auto myParameters = baseParameters();
     const std::array mySeeds{Seed{1}, Seed{2}, Seed{3}};

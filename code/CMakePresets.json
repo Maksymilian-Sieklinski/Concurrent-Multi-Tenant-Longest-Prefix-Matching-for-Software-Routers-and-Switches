@@ -40,6 +40,9 @@
             "configurePreset": "debug",
             "output": {
                 "outputOnFailure": true
+            },
+            "execution": {
+                "jobs": 16
             }
         }
     ]
