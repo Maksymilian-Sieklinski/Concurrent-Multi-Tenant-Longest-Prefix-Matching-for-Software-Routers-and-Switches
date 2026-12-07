@@ -6,7 +6,7 @@
 #include <gtest/gtest.h>
 #include <optional>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 
 namespace
@@ -178,4 +178,4 @@ TYPED_TEST(PrefixUpdates, ReinsertedPrefixMatchesNewNextHop)
     EXPECT_EQ(myNewNextHop, myTable.findNextHop(TENANT, myAddress));
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration

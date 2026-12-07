@@ -12,7 +12,7 @@
 #include <ranges>
 #include <vector>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 
 namespace
@@ -181,4 +181,4 @@ TYPED_TEST(LongestPrefixMatch, MinAndMaxNextHopsAreReturned)
     EXPECT_EQ(myMaxNextHop, myTable.findNextHop(TENANT, address(20, 1, 2, 3)));
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration

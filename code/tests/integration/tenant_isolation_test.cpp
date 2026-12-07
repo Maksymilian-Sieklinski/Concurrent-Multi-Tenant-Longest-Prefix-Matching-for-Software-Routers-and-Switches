@@ -6,7 +6,7 @@
 #include <gtest/gtest.h>
 #include <optional>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 
 template <typename Table>
@@ -141,4 +141,4 @@ TYPED_TEST(TenantIsolation, UpdatedPrefixDoesNotLeakAcrossTenants)
     EXPECT_EQ(std::nullopt, myTable.findNextHop(myOtherTenant, myAddress));
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration

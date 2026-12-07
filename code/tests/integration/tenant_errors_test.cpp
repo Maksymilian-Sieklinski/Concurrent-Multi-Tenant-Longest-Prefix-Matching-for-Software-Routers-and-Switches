@@ -7,7 +7,7 @@
 #include <optional>
 #include <stdexcept>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 
 template <typename Table>
@@ -134,4 +134,4 @@ TYPED_TEST(TenantErrors, UpdateOnRemovedTenantThrows)
     EXPECT_THROW(myTable.update(myTenant, myPrefix, myNextHop), std::invalid_argument);
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration

@@ -9,7 +9,7 @@
 #include <ranges>
 #include <stdexcept>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 namespace
 {
@@ -151,4 +151,4 @@ TYPED_TEST(TenantBounds, FailedAddOutsideCapacityLeavesOthersIntact)
     EXPECT_EQ(std::nullopt, myTable.findNextHop(myLastTenant, address(20, 1, 2, 3)));
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration

@@ -6,7 +6,7 @@
 #include <gtest/gtest.h>
 #include <optional>
 
-namespace mtlpm::tests
+namespace mtlpm::tests::integration
 {
 
 template <typename Table>
@@ -120,4 +120,4 @@ TYPED_TEST(TenantChurn, InterleavedChurnPreservesLiveTenants)
     EXPECT_EQ(myFourthNextHop, myTable.findNextHop(myFourthTenant, myAddress));
 }
 
-} // namespace mtlpm::tests
+} // namespace mtlpm::tests::integration
