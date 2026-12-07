@@ -21,7 +21,7 @@ LookupOperationCreator::LookupOperationCreator(const LookupParameters &aLookupPa
     : theLookupTargetKindDistribution(
           createLookupTargetKindDistribution(aLookupParameters.theLookupTargetMix)),
       theHotRouteLookupDistribution{utils::convertToProbabilityFromPercentages(
-          aLookupParameters.theLookupsToHotRoutesInPercentage)},
+          aLookupParameters.theHotInstalledPrefixLookupsInPercentage)},
       thePrefixAddressCreator{aPrefixAddressCreator}, theInstalledPrefixes{aInstalledPrefixes}
 {
 }

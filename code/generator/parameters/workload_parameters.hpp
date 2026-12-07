@@ -68,7 +68,7 @@ static_assert(std::is_aggregate<LookupTargetMix>());
 
 struct LookupParameters
 {
-    std::uint8_t theLookupsToHotRoutesInPercentage{0};
+    std::uint8_t theHotInstalledPrefixLookupsInPercentage{0};
     LookupTargetMix theLookupTargetMix;
 };
 static_assert(std::is_aggregate<LookupParameters>());

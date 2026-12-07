@@ -96,8 +96,8 @@ class ValidatedWorkloadParameters
 
     static constexpr void validateLookupParameters(const LookupParameters &aLookupParameters)
     {
-        checkAtMost(aLookupParameters.theLookupsToHotRoutesInPercentage, MAX_PERCENTAGE,
-                    "theLookupsToHotRoutesInPercentage");
+        checkAtMost(aLookupParameters.theHotInstalledPrefixLookupsInPercentage, MAX_PERCENTAGE,
+                    "theHotInstalledPrefixLookupsInPercentage");
         checkHasPositiveWeight(aLookupParameters.theLookupTargetMix.toWeightsArray(),
                                "theLookupTargetMix");
     }
