@@ -1,6 +1,6 @@
+#include "core/ipv4_notation.hpp"
 #include "core/shared_types.hpp"
 #include "tests/implementations.hpp"
-#include "tests/ipv4_notation.hpp"
 #include "tests/routes.hpp"
 #include <cstdint>
 #include <gtest/gtest.h>
@@ -18,7 +18,7 @@ auto addEveryTenantWithDefaultRoute(Table &aTable, TenantCapacity aCapacity) -> 
 {
     for (const auto myId : std::views::iota(0U, aCapacity.value()))
         aTable.addTenant(TenantId{myId}, routes(Route{
-                                             prefix(0, 0, 0, 0, 0),
+                                             makePrefix(0, 0, 0, 0, 0),
                                              NextHop{static_cast<std::uint16_t>(myId)},
                                          }));
 }
@@ -35,10 +35,10 @@ TYPED_TEST(TenantBounds, FirstAndLastValidTenantsResolveIndependently)
     const auto myCapacity = TenantCapacity{4};
     const auto myFirstTenant = TenantId{0};
     const auto myLastTenant = TenantId{myCapacity.value() - 1};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myFirstNextHop = NextHop{1};
     const auto myLastNextHop = NextHop{2};
-    const auto myAddress = address(10, 1, 2, 3);
+    const auto myAddress = makeAddress(10, 1, 2, 3);
 
     TypeParam myTable{myCapacity};
     myTable.addTenant(myFirstTenant, routes(Route{myPrefix, myFirstNextHop}));
@@ -56,7 +56,7 @@ TYPED_TEST(TenantBounds, LookupOutsideCapacityMissesOnFullTable)
     TypeParam myTable{myCapacity};
     addEveryTenantWithDefaultRoute(myTable, myCapacity);
 
-    EXPECT_EQ(std::nullopt, myTable.findNextHop(myOutsideTenant, address(10, 1, 2, 3)));
+    EXPECT_EQ(std::nullopt, myTable.findNextHop(myOutsideTenant, makeAddress(10, 1, 2, 3)));
 }
 
 TYPED_TEST(TenantBounds, LookupOnMaxTenantIdMissesOnFullTable)
@@ -67,14 +67,14 @@ TYPED_TEST(TenantBounds, LookupOnMaxTenantIdMissesOnFullTable)
     TypeParam myTable{myCapacity};
     addEveryTenantWithDefaultRoute(myTable, myCapacity);
 
-    EXPECT_EQ(std::nullopt, myTable.findNextHop(myMaxTenant, address(10, 1, 2, 3)));
+    EXPECT_EQ(std::nullopt, myTable.findNextHop(myMaxTenant, makeAddress(10, 1, 2, 3)));
 }
 
 TYPED_TEST(TenantBounds, AddingTenantOutsideCapacityThrows)
 {
     const auto myCapacity = TenantCapacity{4};
     const auto myOutsideTenant = TenantId{myCapacity.value()};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     TypeParam myTable{myCapacity};
@@ -87,7 +87,7 @@ TYPED_TEST(TenantBounds, AddingMaxTenantIdThrows)
 {
     const auto myCapacity = TenantCapacity{4};
     const auto myMaxTenant = TenantId{std::numeric_limits<std::uint32_t>::max()};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     TypeParam myTable{myCapacity};
@@ -100,7 +100,7 @@ TYPED_TEST(TenantBounds, UpdateOutsideCapacityThrows)
 {
     const auto myCapacity = TenantCapacity{4};
     const auto myOutsideTenant = TenantId{myCapacity.value()};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     TypeParam myTable{myCapacity};
@@ -112,7 +112,7 @@ TYPED_TEST(TenantBounds, RemoveOutsideCapacityThrows)
 {
     const auto myCapacity = TenantCapacity{4};
     const auto myOutsideTenant = TenantId{myCapacity.value()};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
 
     TypeParam myTable{myCapacity};
 
@@ -134,8 +134,8 @@ TYPED_TEST(TenantBounds, FailedAddOutsideCapacityLeavesOthersIntact)
     const auto myCapacity = TenantCapacity{4};
     const auto myLastTenant = TenantId{myCapacity.value() - 1};
     const auto myOutsideTenant = TenantId{myCapacity.value()};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
-    const auto myRejectedPrefix = prefix(20, 0, 0, 0, 8);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
+    const auto myRejectedPrefix = makePrefix(20, 0, 0, 0, 8);
     const auto myNextHop = NextHop{1};
     const auto myRejectedNextHop = NextHop{2};
     const auto myOtherRejectedNextHop = NextHop{3};
@@ -147,8 +147,8 @@ TYPED_TEST(TenantBounds, FailedAddOutsideCapacityLeavesOthersIntact)
                                                   Route{myRejectedPrefix, myOtherRejectedNextHop})),
         std::invalid_argument);
 
-    EXPECT_EQ(myNextHop, myTable.findNextHop(myLastTenant, address(10, 1, 2, 3)));
-    EXPECT_EQ(std::nullopt, myTable.findNextHop(myLastTenant, address(20, 1, 2, 3)));
+    EXPECT_EQ(myNextHop, myTable.findNextHop(myLastTenant, makeAddress(10, 1, 2, 3)));
+    EXPECT_EQ(std::nullopt, myTable.findNextHop(myLastTenant, makeAddress(20, 1, 2, 3)));
 }
 
 } // namespace mtlpm::tests::integration

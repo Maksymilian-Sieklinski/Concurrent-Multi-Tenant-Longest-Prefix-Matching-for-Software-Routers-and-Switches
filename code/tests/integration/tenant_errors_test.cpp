@@ -1,7 +1,7 @@
+#include "core/ipv4_notation.hpp"
 #include "core/shared_types.hpp"
 #include "tests/implementations.hpp"
 #include "tests/integration/forwarding_table_fixture.hpp"
-#include "tests/ipv4_notation.hpp"
 #include "tests/routes.hpp"
 #include <gtest/gtest.h>
 #include <optional>
@@ -21,7 +21,7 @@ TYPED_TEST(TenantErrors, AddingExistingTenantThrows)
     auto &myTable = this->theTenSlotTable;
 
     const auto myTenant = TenantId{1};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
     const auto mySecondNextHop = NextHop{2};
 
@@ -36,8 +36,8 @@ TYPED_TEST(TenantErrors, FailedAddTenantKeepsOriginalRoutes)
     auto &myTable = this->theTenSlotTable;
 
     const auto myTenant = TenantId{1};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
-    const auto myRejectedPrefix = prefix(20, 0, 0, 0, 8);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
+    const auto myRejectedPrefix = makePrefix(20, 0, 0, 0, 8);
     const auto myOriginalNextHop = NextHop{1};
     const auto myRejectedNextHop = NextHop{2};
     const auto myOtherRejectedNextHop = NextHop{3};
@@ -48,8 +48,8 @@ TYPED_TEST(TenantErrors, FailedAddTenantKeepsOriginalRoutes)
                                            Route{myRejectedPrefix, myOtherRejectedNextHop})),
         std::invalid_argument);
 
-    EXPECT_EQ(myOriginalNextHop, myTable.findNextHop(myTenant, address(10, 1, 2, 3)));
-    EXPECT_EQ(std::nullopt, myTable.findNextHop(myTenant, address(20, 1, 2, 3)));
+    EXPECT_EQ(myOriginalNextHop, myTable.findNextHop(myTenant, makeAddress(10, 1, 2, 3)));
+    EXPECT_EQ(std::nullopt, myTable.findNextHop(myTenant, makeAddress(20, 1, 2, 3)));
 }
 
 TYPED_TEST(TenantErrors, UpdateOnMissingTenantThrows)
@@ -58,7 +58,7 @@ TYPED_TEST(TenantErrors, UpdateOnMissingTenantThrows)
 
     const auto myExistingTenant = TenantId{1};
     const auto myMissingTenant = TenantId{2};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     myTable.addTenant(myExistingTenant, routes());
@@ -72,7 +72,7 @@ TYPED_TEST(TenantErrors, RemoveOnMissingTenantThrows)
 
     const auto myExistingTenant = TenantId{1};
     const auto myMissingTenant = TenantId{2};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     myTable.addTenant(myExistingTenant, routes(Route{myPrefix, myNextHop}));
@@ -98,9 +98,9 @@ TYPED_TEST(TenantErrors, FailedRemoveTenantLeavesOthersIntact)
 
     const auto myExistingTenant = TenantId{1};
     const auto myMissingTenant = TenantId{2};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
-    const auto myAddress = address(10, 1, 2, 3);
+    const auto myAddress = makeAddress(10, 1, 2, 3);
 
     myTable.addTenant(myExistingTenant, routes(Route{myPrefix, myNextHop}));
     EXPECT_THROW(myTable.removeTenant(myMissingTenant), std::invalid_argument);
@@ -125,7 +125,7 @@ TYPED_TEST(TenantErrors, UpdateOnRemovedTenantThrows)
     auto &myTable = this->theTenSlotTable;
 
     const auto myTenant = TenantId{1};
-    const auto myPrefix = prefix(10, 1, 0, 0, 16);
+    const auto myPrefix = makePrefix(10, 1, 0, 0, 16);
     const auto myNextHop = NextHop{1};
 
     myTable.addTenant(myTenant, routes());

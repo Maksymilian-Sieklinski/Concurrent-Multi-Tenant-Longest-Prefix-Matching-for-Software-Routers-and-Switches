@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/address_bits.hpp"
+#include "core/ipv4_notation.hpp"
 #include "core/prefix.hpp"
 #include "generator/operations/operations.hpp"
 #include <array>
@@ -38,7 +39,9 @@ static_assert(std::is_aggregate<AddressRange>());
 
 struct PrefixParameters
 {
-    std::vector<AddressRange> theAddressRanges{{.theWeight = 1, .theRoot = Prefix{0, 0}}};
+    std::vector<AddressRange> theAddressRanges{
+        {.theWeight = 1, .theRoot = makePrefix(0, 0, 0, 0, 0)},
+    };
     std::array<std::uint32_t, std::size_t{ADDRESS_BITS} + 1> theLengthWeights;
     std::vector<Prefix> theDefaultPrefixes{};
     std::uint8_t theSharedPrefixProbabilityInPercentage{0};
