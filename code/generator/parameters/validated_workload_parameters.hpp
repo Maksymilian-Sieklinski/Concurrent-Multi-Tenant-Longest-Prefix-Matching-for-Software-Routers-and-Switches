@@ -98,8 +98,8 @@ class ValidatedWorkloadParameters
     {
         checkAtMost(aLookupParameters.theLookupsToHotRoutesInPercentage, MAX_PERCENTAGE,
                     "theLookupsToHotRoutesInPercentage");
-        checkAtMost(aLookupParameters.theRandomAddressLookupProbabilityInPercentage, MAX_PERCENTAGE,
-                    "theRandomAddressLookupProbabilityInPercentage");
+        checkHasPositiveWeight(aLookupParameters.theLookupTargetMix.toWeightsArray(),
+                               "theLookupTargetMix");
     }
 
     static constexpr void

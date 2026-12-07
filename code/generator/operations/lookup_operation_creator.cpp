@@ -1,15 +1,25 @@
 #include "generator/operations/lookup_operation_creator.hpp"
 #include "utils/percentages.hpp"
 #include <optional>
+#include <utility>
 
 namespace mtlpm::generator
 {
 
+namespace
+{
+auto createLookupTargetKindDistribution(const LookupTargetMix &aLookupTargetMix) -> DiscreteDist
+{
+    const auto myWeights = aLookupTargetMix.toWeightsArray();
+    return DiscreteDist{myWeights.begin(), myWeights.end()};
+}
+} // namespace
+
 LookupOperationCreator::LookupOperationCreator(const LookupParameters &aLookupParameters,
                                                PrefixAddressCreator &aPrefixAddressCreator,
                                                const InstalledPrefixes &aInstalledPrefixes)
-    : theRandomAddressLookupDistribution{utils::convertToProbabilityFromPercentages(
-          aLookupParameters.theRandomAddressLookupProbabilityInPercentage)},
+    : theLookupTargetKindDistribution(
+          createLookupTargetKindDistribution(aLookupParameters.theLookupTargetMix)),
       theHotRouteLookupDistribution{utils::convertToProbabilityFromPercentages(
           aLookupParameters.theLookupsToHotRoutesInPercentage)},
       thePrefixAddressCreator{aPrefixAddressCreator}, theInstalledPrefixes{aInstalledPrefixes}
@@ -18,8 +28,21 @@ LookupOperationCreator::LookupOperationCreator(const LookupParameters &aLookupPa
 
 auto LookupOperationCreator::createLookup(Engine &anEngine) -> std::optional<Lookup>
 {
-    return theRandomAddressLookupDistribution(anEngine) ? createRandomAddressLookup(anEngine)
-                                                        : createInstalledAddressLookup(anEngine);
+    switch (getLookupTargetKind(anEngine))
+    {
+    case LookupTargetKind::InstalledPrefix:
+        return createLookupInInstalledPrefix(anEngine);
+    case LookupTargetKind::RandomAddress:
+        return createRandomAddressLookup(anEngine);
+    case LookupTargetKind::RemovedPrefix:
+        return createLookupInRemovedPrefix(anEngine);
+    }
+    std::unreachable();
+}
+
+auto LookupOperationCreator::getLookupTargetKind(Engine &anEngine) -> LookupTargetKind
+{
+    return static_cast<LookupTargetKind>(theLookupTargetKindDistribution(anEngine));
 }
 
 auto LookupOperationCreator::createRandomAddressLookup(Engine &anEngine) -> std::optional<Lookup>
@@ -33,9 +56,10 @@ auto LookupOperationCreator::createRandomAddressLookup(Engine &anEngine) -> std:
     };
 }
 
-auto LookupOperationCreator::createInstalledAddressLookup(Engine &anEngine) -> std::optional<Lookup>
+auto LookupOperationCreator::createLookupInInstalledPrefix(Engine &anEngine)
+    -> std::optional<Lookup>
 {
-    const auto myTarget = getLookupTarget(anEngine);
+    const auto myTarget = getInstalledTarget(anEngine);
     if (!myTarget)
         return std::nullopt;
     const auto [myTenantId, myPrefix] = *myTarget;
@@ -45,7 +69,19 @@ auto LookupOperationCreator::createInstalledAddressLookup(Engine &anEngine) -> s
     };
 }
 
-auto LookupOperationCreator::getLookupTarget(Engine &anEngine) -> std::optional<TenantPrefix>
+auto LookupOperationCreator::createLookupInRemovedPrefix(Engine &anEngine) -> std::optional<Lookup>
+{
+    const auto myTarget = theInstalledPrefixes.getRandomTenantPrefixFromRemoved(anEngine);
+    if (!myTarget)
+        return std::nullopt;
+    const auto [myTenantId, myPrefix] = *myTarget;
+    return Lookup{
+        .theTenantId = myTenantId,
+        .theAddress = thePrefixAddressCreator.getAddressFromPrefix(myPrefix, anEngine),
+    };
+}
+
+auto LookupOperationCreator::getInstalledTarget(Engine &anEngine) -> std::optional<TenantPrefix>
 {
     if (theHotRouteLookupDistribution(anEngine))
         if (const auto myHotTarget = theInstalledPrefixes.getRandomTenantPrefixFromHot(anEngine))

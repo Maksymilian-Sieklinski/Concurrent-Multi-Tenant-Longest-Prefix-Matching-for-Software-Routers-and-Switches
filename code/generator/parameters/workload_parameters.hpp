@@ -52,10 +52,24 @@ struct RouteParameters
 };
 static_assert(std::is_aggregate<RouteParameters>());
 
+struct LookupTargetMix
+{
+    std::uint32_t theInstalledPrefixWeight;
+    std::uint32_t theRandomAddressWeight;
+    std::uint32_t theRemovedPrefixWeight{0};
+
+    [[nodiscard]] constexpr auto toWeightsArray() const noexcept
+    {
+        return std::bit_cast<
+            std::array<std::uint32_t, sizeof(LookupTargetMix) / sizeof(std::uint32_t)>>(*this);
+    }
+};
+static_assert(std::is_aggregate<LookupTargetMix>());
+
 struct LookupParameters
 {
     std::uint8_t theLookupsToHotRoutesInPercentage{0};
-    std::uint8_t theRandomAddressLookupProbabilityInPercentage{0};
+    LookupTargetMix theLookupTargetMix;
 };
 static_assert(std::is_aggregate<LookupParameters>());
 

@@ -27,6 +27,9 @@ class InstalledPrefixes
     [[nodiscard]] auto getRandomTenantPrefixFromHot(Engine &anEngine) const
         -> std::optional<TenantPrefix>;
 
+    [[nodiscard]] auto getRandomTenantPrefixFromRemoved(Engine &anEngine) const
+        -> std::optional<TenantPrefix>;
+
     [[nodiscard]] auto getRandomAbsentTenant(Engine &anEngine) const -> std::optional<TenantId>;
 
     [[nodiscard]] auto getRandomPresentTenant(Engine &anEngine) const -> std::optional<TenantId>;
@@ -40,6 +43,7 @@ class InstalledPrefixes
 
     utils::RandomAccessSet<TenantPrefix> theAllSet;
     utils::RandomAccessSet<TenantPrefix> theHotSet;
+    utils::RandomAccessSet<TenantPrefix> theRemovedSet;
     utils::RandomAccessSet<TenantId> thePresentTenants;
     utils::RandomAccessSet<TenantId> theAbsentTenants;
     std::vector<std::unordered_set<Prefix>> thePrefixesPerTenant;

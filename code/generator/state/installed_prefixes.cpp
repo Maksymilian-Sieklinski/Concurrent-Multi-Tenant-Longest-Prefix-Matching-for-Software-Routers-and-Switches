@@ -61,6 +61,12 @@ auto InstalledPrefixes::getRandomTenantPrefixFromHot(Engine &anEngine) const
     return getRandomIfNotEmpty(theHotSet, anEngine);
 }
 
+auto InstalledPrefixes::getRandomTenantPrefixFromRemoved(Engine &anEngine) const
+    -> std::optional<TenantPrefix>
+{
+    return getRandomIfNotEmpty(theRemovedSet, anEngine);
+}
+
 auto InstalledPrefixes::getRandomAbsentTenant(Engine &anEngine) const -> std::optional<TenantId>
 {
     return getRandomIfNotEmpty(theAbsentTenants, anEngine);
@@ -96,6 +102,7 @@ auto InstalledPrefixes::insertPrefix(TenantId aTenantId, Prefix aPrefix, Engine 
 
     const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = aPrefix};
     theAllSet.insert(myTenantPrefix);
+    theRemovedSet.erase(myTenantPrefix);
     if (theIsHotPrefixDistribution(anEngine))
         theHotSet.insert(myTenantPrefix);
 }
@@ -108,6 +115,7 @@ auto InstalledPrefixes::removePrefix(TenantId aTenantId, Prefix aPrefix) -> void
     const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = aPrefix};
     theAllSet.erase(myTenantPrefix);
     theHotSet.erase(myTenantPrefix);
+    theRemovedSet.insert(myTenantPrefix);
     thePrefixesPerTenant[aTenantId.value()].erase(aPrefix);
 }
 
@@ -119,6 +127,7 @@ auto InstalledPrefixes::removeTenant(TenantId aTenantId) -> void
         const auto myTenantPrefix = TenantPrefix{.theTenantId = aTenantId, .thePrefix = myPrefix};
         theAllSet.erase(myTenantPrefix);
         theHotSet.erase(myTenantPrefix);
+        theRemovedSet.insert(myTenantPrefix);
     }
 
     thePresentTenants.erase(aTenantId);

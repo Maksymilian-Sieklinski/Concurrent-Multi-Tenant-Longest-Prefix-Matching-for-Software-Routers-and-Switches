@@ -5,11 +5,19 @@
 #include "generator/routes/prefix_address_creator.hpp"
 #include "generator/state/installed_prefixes.hpp"
 #include "generator/state/tenant_prefix.hpp"
+#include <cstdint>
 #include <optional>
 #include <random>
 
 namespace mtlpm::generator
 {
+enum class LookupTargetKind : std::uint8_t
+{
+    InstalledPrefix,
+    RandomAddress,
+    RemovedPrefix,
+};
+
 class LookupOperationCreator
 {
   public:
@@ -20,11 +28,13 @@ class LookupOperationCreator
     auto createLookup(Engine &anEngine) -> std::optional<Lookup>;
 
   private:
+    auto getLookupTargetKind(Engine &anEngine) -> LookupTargetKind;
     auto createRandomAddressLookup(Engine &anEngine) -> std::optional<Lookup>;
-    auto createInstalledAddressLookup(Engine &anEngine) -> std::optional<Lookup>;
-    auto getLookupTarget(Engine &anEngine) -> std::optional<TenantPrefix>;
+    auto createLookupInInstalledPrefix(Engine &anEngine) -> std::optional<Lookup>;
+    auto createLookupInRemovedPrefix(Engine &anEngine) -> std::optional<Lookup>;
+    auto getInstalledTarget(Engine &anEngine) -> std::optional<TenantPrefix>;
 
-    std::bernoulli_distribution theRandomAddressLookupDistribution;
+    DiscreteDist theLookupTargetKindDistribution;
     std::bernoulli_distribution theHotRouteLookupDistribution;
     PrefixAddressCreator &thePrefixAddressCreator;
     const InstalledPrefixes &theInstalledPrefixes;
