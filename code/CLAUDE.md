@@ -71,8 +71,8 @@ structures → concept
     the reference structure.
   - Differential tests: run the same generated workload on an implementation and the reference
     (single-threaded) and compare every result. On mismatch, report the seed and operation index.
-- **Performance harness** — measures only, never verifies: mean, p95, p99 of lookup and update
-  latency. Metrics are pluggable so memory use, cache misses, and multi-threaded runs can be
+- **Performance harness** — measures only, never verifies: p50 and p99 of lookup burst latency and
+  per-operation update latency; mean from throughput. Metrics are pluggable so memory use, cache misses, and multi-threaded runs can be
   added later without touching the existing ones.
 - **Structures** — the implementations under comparison. Each depends only on the concept and
   core.
